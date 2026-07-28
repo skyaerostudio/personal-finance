@@ -110,10 +110,10 @@ const TARGET_ALLOCATION_CONFIGS: {
   targetRangeMax: number;
 }[] = [
   { id: 'myBCA', targetPercent: 12.0, targetRangeMin: 10.0, targetRangeMax: 15.0 },
-  { id: 'Superbank', targetPercent: 22.0, targetRangeMin: 20.0, targetRangeMax: 25.0 },
+  { id: 'Superbank', targetPercent: 25.0, targetRangeMin: 20.0, targetRangeMax: 30.0 },
   { id: 'Livin', targetPercent: 2.0, targetRangeMin: 1.0, targetRangeMax: 2.0 },
-  { id: 'Bareksa', targetPercent: 54.0, targetRangeMin: 50.0, targetRangeMax: 60.0 },
-  { id: 'Pluang', targetPercent: 10.0, targetRangeMin: 5.0, targetRangeMax: 10.0 }
+  { id: 'Bareksa', targetPercent: 56.0, targetRangeMin: 53.0, targetRangeMax: 58.0 },
+  { id: 'Pluang', targetPercent: 5.0, targetRangeMin: 3.0, targetRangeMax: 5.0 }
 ];
 
 interface FinanceContextType {

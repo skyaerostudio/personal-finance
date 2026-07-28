@@ -90,10 +90,10 @@ The system calculates asset distribution across all tracked accounts to prevent 
 
 ### 1. Allocation Targets & Tolerances
 * **myBCA Target:** `12.0%` (Target Range: `10.0% - 15.0%`)
-* **Superbank Target:** `22.0%` (Target Range: `20.0% - 25.0%`)
+* **Superbank Target:** `25.0%` (Target Range: `20.0% - 30.0%`)
 * **Livin Mandiri Target:** `2.0%` (Target Range: `1.0% - 2.0%`)
-* **Bareksa Target:** `54.0%` (Target Range: `50.0% - 60.0%`)
-* **Pluang Target:** `10.0%` (Target Range: `5.0% - 10.0%`)
+* **Bareksa Target:** `56.0%` (Target Range: `53.0% - 58.0%`)
+* **Pluang Target:** `5.0%` (Target Range: `3.0% - 5.0%`)
 
 ### 2. Mathematical Logic
 $$\text{Total Gross Assets} = \text{myBCA} + \text{Superbank} + \text{Livin} + \text{Bareksa} + \text{Pluang}$$
