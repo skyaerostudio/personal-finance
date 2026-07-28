@@ -18,6 +18,18 @@ export function getLastWorkingDayOfMonth(year: number, month: number): Date {
 }
 
 /**
+ * Checks if a given date is the last working day (Monday - Friday) of its month.
+ */
+export function isLastWorkingDayOfMonth(date: Date = new Date()): boolean {
+  const lastWorkingDay = getLastWorkingDayOfMonth(date.getFullYear(), date.getMonth());
+  return (
+    date.getDate() === lastWorkingDay.getDate() &&
+    date.getMonth() === lastWorkingDay.getMonth() &&
+    date.getFullYear() === lastWorkingDay.getFullYear()
+  );
+}
+
+/**
  * Checks if a given date falls within the Payday Window
  * (either the last working day of the month or 1 day prior).
  */

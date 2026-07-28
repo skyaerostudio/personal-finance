@@ -7,10 +7,13 @@ import {
   RotateCcw,
   Plane,
   Lock,
-  Plus
+  Plus,
+  Coins,
+  Sparkles
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
+import { checkPaydayWindow } from '../utils/dateUtils';
 
 interface NavbarProps {
   activeTab: 'dashboard' | 'accounts' | 'audit';
@@ -18,6 +21,7 @@ interface NavbarProps {
   onOpenTransactionModal: () => void;
   onOpenExcelModal: () => void;
   onLockApp: () => void;
+  onOpenPaydayWizard?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -25,9 +29,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   setActiveTab,
   onOpenTransactionModal,
   onOpenExcelModal,
-  onLockApp
+  onLockApp,
+  onOpenPaydayWizard
 }) => {
   const { resetToDefaultData } = useFinance();
+  const paydayInfo = checkPaydayWindow();
 
   const navItems = [
     { id: 'dashboard' as const, label: 'Dashboard', icon: LayoutDashboard },
@@ -36,7 +42,25 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-slate-950/80 backdrop-blur-md border-b border-slate-800/60 transition-colors">
+    <>
+      {paydayInfo.isPaydayWindow && onOpenPaydayWizard && (
+        <div className="bg-gradient-to-r from-indigo-900/90 via-indigo-800/90 to-purple-900/90 border-b border-indigo-500/40 text-white text-xs px-4 py-2 font-medium flex items-center justify-between gap-3 shadow-md animate-fadeIn">
+          <div className="flex items-center gap-2 max-w-7xl mx-auto w-full justify-between">
+            <div className="flex items-center gap-2">
+              <Coins className="w-4 h-4 text-amber-300 animate-bounce" />
+              <span>💰 Payday Detected! Ready to disburse your salary using your allocation rules?</span>
+            </div>
+            <button
+              onClick={onOpenPaydayWizard}
+              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1 rounded-md text-[11px] shadow transition-all duration-150 shrink-0 flex items-center gap-1"
+            >
+              <Sparkles className="w-3 h-3 fill-slate-950" />
+              <span>Disburse Salary</span>
+            </button>
+          </div>
+        </div>
+      )}
+      <header className="sticky top-0 z-40 w-full bg-slate-950/80 backdrop-blur-md border-b border-slate-800/60 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
 
@@ -161,6 +185,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         })}
       </div>
     </header>
+    </>
   );
 };
 

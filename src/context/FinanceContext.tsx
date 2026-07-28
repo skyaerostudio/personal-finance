@@ -103,18 +103,11 @@ const INITIAL_TRANSACTIONS: Transaction[] = [
   }
 ];
 
-const TARGET_ALLOCATION_CONFIGS: {
-  id: AccountId;
-  targetPercent: number;
-  targetRangeMin: number;
-  targetRangeMax: number;
-}[] = [
-  { id: 'myBCA', targetPercent: 12.0, targetRangeMin: 10.0, targetRangeMax: 15.0 },
-  { id: 'Superbank', targetPercent: 25.0, targetRangeMin: 20.0, targetRangeMax: 30.0 },
-  { id: 'Livin', targetPercent: 2.0, targetRangeMin: 1.0, targetRangeMax: 2.0 },
-  { id: 'Bareksa', targetPercent: 56.0, targetRangeMin: 53.0, targetRangeMax: 58.0 },
-  { id: 'Pluang', targetPercent: 5.0, targetRangeMin: 3.0, targetRangeMax: 5.0 }
-];
+// BRD 3.5 Dynamic Algorithmic Allocation Engine Constants
+const MYBCA_CAP = 7500000;
+const SUPERBANK_CAP = 15000000;
+const LIVIN_CAP = 1500000;
+const PLUANG_PCT = 0.05;
 
 interface FinanceContextType {
   accounts: Account[];
@@ -269,29 +262,50 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const pacingPercent = Math.min(100, Math.round((krisflyerSpendMonth / spendTarget) * 100));
 
-    // Target Asset Allocation Calculations (BRD Section 3.5)
-    const assetAllocations: AssetAllocationItem[] = TARGET_ALLOCATION_CONFIGS.map((cfg) => {
-      const acc = accounts.find((a) => a.id === cfg.id);
+    // Dynamic Algorithmic Allocation Spread Engine (BRD 3.5)
+    const myBcaTarget = Math.min(totalGrossAssets * 0.12, MYBCA_CAP);
+    const superbankTarget = Math.min(totalGrossAssets * 0.25, SUPERBANK_CAP);
+    const livinTarget = Math.min(totalGrossAssets * 0.02, LIVIN_CAP);
+    const pluangTarget = totalGrossAssets * PLUANG_PCT;
+    const bareksaTarget = Math.max(0, totalGrossAssets - (myBcaTarget + superbankTarget + livinTarget + pluangTarget));
+
+    const targetAmounts: Record<AccountId, number> = {
+      myBCA: myBcaTarget,
+      Superbank: superbankTarget,
+      Livin: livinTarget,
+      Pluang: pluangTarget,
+      Bareksa: bareksaTarget,
+      KrisFlyer_CC: 0
+    };
+
+    const targetAccountIds: AccountId[] = ['myBCA', 'Superbank', 'Livin', 'Bareksa', 'Pluang'];
+
+    const assetAllocations: AssetAllocationItem[] = targetAccountIds.map((id) => {
+      const acc = accounts.find((a) => a.id === id);
       const balance = acc ? acc.balance : 0;
-      const name = acc ? acc.name : cfg.id;
+      const name = acc ? acc.name : id;
+      const targetAmount = targetAmounts[id] || 0;
 
       const currentPercent = totalGrossAssets > 0 ? (balance / totalGrossAssets) * 100 : 0;
-      const variancePercent = currentPercent - cfg.targetPercent;
+      const targetPercent = totalGrossAssets > 0 ? (targetAmount / totalGrossAssets) * 100 : 0;
+      const variancePercent = currentPercent - targetPercent;
 
       let status: 'balanced' | 'overallocated' | 'underallocated' = 'balanced';
-      if (variancePercent > 3.0) status = 'overallocated';
-      else if (variancePercent < -3.0) status = 'underallocated';
+      if (variancePercent > 2.0) status = 'overallocated';
+      else if (variancePercent < -2.0) status = 'underallocated';
 
-      const targetAmount = (totalGrossAssets * cfg.targetPercent) / 100;
       const rebalanceDelta = targetAmount - balance;
 
+      const targetRangeMin = Math.max(0, parseFloat((targetPercent - 2.0).toFixed(1)));
+      const targetRangeMax = parseFloat((targetPercent + 2.0).toFixed(1));
+
       return {
-        id: cfg.id,
+        id,
         name,
         balance,
-        targetPercent: cfg.targetPercent,
-        targetRangeMin: cfg.targetRangeMin,
-        targetRangeMax: cfg.targetRangeMax,
+        targetPercent: parseFloat(targetPercent.toFixed(1)),
+        targetRangeMin,
+        targetRangeMax,
         currentPercent,
         variancePercent,
         status,

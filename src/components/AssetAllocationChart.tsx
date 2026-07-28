@@ -203,9 +203,9 @@ export const AssetAllocationChart: React.FC = () => {
                       <td className="py-2.5 text-center font-mono font-bold">
                         <span
                           className={
-                            item.variancePercent > 3
+                            item.variancePercent > 2
                               ? 'text-amber-400'
-                              : item.variancePercent < -3
+                              : item.variancePercent < -2
                               ? 'text-indigo-400'
                               : 'text-emerald-400'
                           }
