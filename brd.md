@@ -156,6 +156,37 @@ A step-by-step wizard designed for a 15-minute weekly review:
 3. **Step 3: Update Investment Portfolios:** Input current portfolio values for Pluang and Bareksa to record unrealized market gains/losses.
 4. **Step 4: Pacing & Target Review:** Displays week-by-week progress chart against the 5M IDR spend target.
 
+## 4.4 Payday Disbursal Wizard Engine
+
+The Payday Disbursal Wizard automates salary routing on Day 1 to enforce consistent portfolio allocation, maintain credit card escrow health, and eliminate idle cash drag.
+
+### 1. Disbursal Rule Engine (Percentage Allocation Rules)
+
+The engine calculates recommended transfers from the salary receiving account (`myBCA`) based on the incoming income amount:
+
+* **Core Investments (`Bareksa`):** `31.0%` 
+* **CC Escrow & Operating Buffer (`Superbank`):** `59.0%`
+* **Speculative Investments (`Pluang`):** `3.5%`
+* **Liquid Reserve (`myBCA`):** `6.5%` (Retained in primary operational account)
+
+### 2. Wizard Workflow & Execution
+1. **Trigger:** User clicks "Process Payday" on the Executive Dashboard and inputs income amount (e.g., `14,500,000 IDR`).
+2. **Calculation:** System generates exact transfer amounts based on the target percentage spread:
+   * `myBCA` $\rightarrow$ `Bareksa`: **31.0%**
+   * `myBCA` $\rightarrow$ `Superbank`: **59.0%**
+   * `myBCA` $\rightarrow$ `Pluang`: **3.5%**
+   * `myBCA` Retention: **6.5%**
+3. **Execution:** User clicks a single "Execute Transfers" action.
+4. **Ledger Posting:** System posts corresponding double-entry `Transfer` records to automatically update account balances without skewing monthly operational expense metrics.
+
+### 3. Payday Reminder Banner (Dynamic Trigger)
+* **Logic Engine:** The app dynamically calculates the last working day of the current month (Monday–Friday, adjusting for weekends).
+* **UI Behavior:** 
+  * On non-paydays: Banner remains hidden.
+  * On the last working day of the month (and 1 day prior as an upcoming alert): A non-intrusive top banner appears on the Executive Dashboard.
+* **Copy:** *"💰 Payday Detected! Ready to disburse your salary using your 14.5M allocation rules?"*
+* **Action:** Clicking the banner directly launches the Payday Disbursal Wizard modal.
+
 ---
 
 ## 5. Non-Functional Requirements & Performance Targets

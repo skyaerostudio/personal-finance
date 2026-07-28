@@ -6,6 +6,7 @@ import { AccountManager } from './components/AccountManager';
 import { SundayAuditWizard } from './components/SundayAuditWizard';
 import { TransactionModal } from './components/TransactionModal';
 import { ExcelUploadModal } from './components/ExcelUploadModal';
+import { PaydayWizardModal } from './components/PaydayWizardModal';
 import { AuthLockScreen } from './components/AuthLockScreen';
 import { AccountId } from './types/finance';
 
@@ -18,6 +19,7 @@ export const AppContent: React.FC = () => {
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState<boolean>(false);
   const [defaultTxType, setDefaultTxType] = useState<string>('expense');
   const [isExcelModalOpen, setIsExcelModalOpen] = useState<boolean>(false);
+  const [isPaydayWizardOpen, setIsPaydayWizardOpen] = useState<boolean>(false);
   const [selectedAccountId, setSelectedAccountId] = useState<AccountId | null>(null);
 
   const handleLock = () => {
@@ -56,6 +58,7 @@ export const AppContent: React.FC = () => {
             onOpenExcelModal={() => setIsExcelModalOpen(true)}
             onOpenAccountEdit={handleOpenAccountEdit}
             onStartSundayAudit={() => setActiveTab('audit')}
+            onOpenPaydayWizard={() => setIsPaydayWizardOpen(true)}
           />
         )}
 
@@ -81,6 +84,11 @@ export const AppContent: React.FC = () => {
       <ExcelUploadModal
         isOpen={isExcelModalOpen}
         onClose={() => setIsExcelModalOpen(false)}
+      />
+
+      <PaydayWizardModal
+        isOpen={isPaydayWizardOpen}
+        onClose={() => setIsPaydayWizardOpen(false)}
       />
     </div>
   );

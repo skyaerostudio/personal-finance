@@ -10,10 +10,12 @@ import {
   ArrowRightLeft,
   Calendar,
   Sparkles,
-  Zap
+  Zap,
+  Coins
 } from 'lucide-react';
 import { useFinance } from '../context/FinanceContext';
 import { formatIDR, formatIDRCompact, formatDate } from '../utils/formatters';
+import { checkPaydayWindow } from '../utils/dateUtils';
 import { AccountId } from '../types/finance';
 import { AssetAllocationChart } from './AssetAllocationChart';
 
@@ -22,18 +24,53 @@ interface DashboardProps {
   onOpenExcelModal: () => void;
   onOpenAccountEdit: (accountId: AccountId) => void;
   onStartSundayAudit: () => void;
+  onOpenPaydayWizard: () => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
   onOpenTransactionModal,
   onOpenExcelModal,
   onOpenAccountEdit,
-  onStartSundayAudit
+  onStartSundayAudit,
+  onOpenPaydayWizard
 }) => {
   const { accounts, transactions, summary, quickEscrowTransfer, quickCCSettlement, deleteTransaction } = useFinance();
+  const paydayInfo = checkPaydayWindow();
 
   return (
     <div className="space-y-6">
+      {/* 0. DYNAMIC PAYDAY DISBURSAL BANNER (BRD Section 4.4 Engine) */}
+      {paydayInfo.isPaydayWindow ? (
+        <div className="glass-panel p-4 border-indigo-500/40 bg-gradient-to-r from-indigo-950/60 via-[#121629] to-indigo-950/30 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl shadow-indigo-950/30">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center shrink-0 text-indigo-400">
+              <Coins className="w-5 h-5 animate-bounce" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="badge badge-indigo font-mono">
+                  {paydayInfo.isPaydayToday ? '💰 Payday Detected!' : '🗓️ Upcoming Payday Alert'}
+                </span>
+                <span className="text-xs text-indigo-300">
+                  Last Working Day: {paydayInfo.lastWorkingDayFormatted}
+                </span>
+              </div>
+              <p className="text-xs text-slate-200 mt-1 font-medium">
+                Ready to disburse your salary using your 14.5M allocation rules (31% Bareksa | 59% Superbank | 3.5% Pluang)?
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onOpenPaydayWizard}
+            className="shrink-0 py-2.5 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all active:scale-[0.98]"
+          >
+            <Sparkles className="w-4 h-4 fill-white" />
+            Process Payday Disbursal
+          </button>
+        </div>
+      ) : null}
+
       {/* 1. ESCROW HEALTH ALERT BANNER (If Deficit) */}
       {summary.escrowStatus === 'deficit' ? (
         <div className="glass-panel p-5 border-rose-500/40 bg-gradient-to-r from-rose-950/40 via-[#161220] to-rose-950/20 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl shadow-rose-950/30">
@@ -224,7 +261,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <AssetAllocationChart />
 
       {/* 4. QUICK ACTION BAR & SHORTCUTS */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <button
           onClick={() => onOpenTransactionModal('expense')}
           className="glass-panel p-3.5 flex items-center gap-3 text-left hover:border-indigo-500/50 transition group"
@@ -252,6 +289,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </button>
 
         <button
+          onClick={onOpenPaydayWizard}
+          className="glass-panel p-3.5 flex items-center gap-3 text-left hover:border-indigo-500/50 transition group bg-indigo-950/20"
+        >
+          <div className="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center group-hover:scale-105 transition">
+            <Coins className="w-4 h-4 text-indigo-400" />
+          </div>
+          <div>
+            <span className="text-xs font-bold text-white block">Process Payday</span>
+            <span className="text-[10px] text-indigo-300/80">31/59/3.5 Rule Engine</span>
+          </div>
+        </button>
+
+        <button
           onClick={onOpenExcelModal}
           className="glass-panel p-3.5 flex items-center gap-3 text-left hover:border-violet-500/50 transition group"
         >
@@ -273,7 +323,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <div>
             <span className="text-xs font-bold text-white block">Sunday Audit</span>
-            <span className="text-[10px] text-amber-300/80">15-Min Weekly Review</span>
+            <span className="text-[10px] text-amber-300/80">15-Min Review</span>
           </div>
         </button>
       </div>
